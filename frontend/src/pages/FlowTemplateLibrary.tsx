@@ -30,6 +30,8 @@ export default function FlowTemplateLibrary() {
   const [loading, setLoading] = useState(true);
   const [editingTemplate, setEditingTemplate] = useState<FlowTemplate | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const loadTemplates = async () => {
     try {
@@ -73,6 +75,7 @@ export default function FlowTemplateLibrary() {
 
     try {
       await api.deleteFlowTemplate(template.id);
+      setSelectedIds((prev) => prev.filter((item) => item !== template.id));
       await loadTemplates();
     } catch (error) {
       console.error('Failed to delete template:', error);
@@ -88,6 +91,57 @@ export default function FlowTemplateLibrary() {
   const handleEditorSave = async () => {
     await loadTemplates();
     handleEditorClose();
+  };
+
+  const selectableTemplateIds = templates
+    .filter((template) => !template.is_preset)
+    .map((template) => template.id);
+  const allSelectableChecked = selectableTemplateIds.length > 0
+    && selectableTemplateIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((prev) => (
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+    ));
+  };
+
+  const toggleSelectAll = () => {
+    if (allSelectableChecked) {
+      setSelectedIds([]);
+      return;
+    }
+    setSelectedIds(selectableTemplateIds);
+  };
+
+  const clearSelected = () => {
+    setSelectedIds([]);
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length) return;
+
+    const confirmed = window.confirm(
+      `确定批量删除已选中的 ${selectedIds.length} 个流程模板吗？\n\n预设模板不会被删除，此操作不可恢复。`
+    );
+    if (!confirmed) return;
+
+    try {
+      setBulkDeleting(true);
+      const result = await api.bulkDeleteFlowTemplates(selectedIds);
+      setSelectedIds([]);
+      await loadTemplates();
+
+      if (result.skipped_ids?.length) {
+        alert(`已删除 ${result.deleted_count} 个流程模板，跳过 ${result.skipped_ids.length} 项。`);
+      }
+    } catch (error) {
+      console.error('Failed to bulk delete templates:', error);
+      alert('批量删除模板失败');
+    } finally {
+      setBulkDeleting(false);
+    }
   };
 
   const renderPhasePreview = (template: FlowTemplate) => {
@@ -137,6 +191,47 @@ export default function FlowTemplateLibrary() {
             >
               <Plus size={20} />
               创建新模板
+            </button>
+          </div>
+        </div>
+
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 animate-fade-in-up stagger-1">
+          <div className="text-sm text-gray-500">
+            已选中 {selectedIds.length} 个自定义模板
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={toggleSelectAll}
+              disabled={selectableTemplateIds.length === 0}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectableTemplateIds.length === 0
+                  ? 'glass-card text-gray-600 cursor-not-allowed'
+                  : 'glass-card text-gray-300 hover:text-blue-400 hover:border-blue-500/30'
+              }`}
+            >
+              {allSelectableChecked ? '取消全选' : '全选自定义模板'}
+            </button>
+            <button
+              onClick={clearSelected}
+              disabled={selectedIds.length === 0}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectedIds.length === 0
+                  ? 'glass-card text-gray-600 cursor-not-allowed'
+                  : 'glass-card text-gray-300 hover:text-gray-100'
+              }`}
+            >
+              清空选择
+            </button>
+            <button
+              onClick={handleBulkDelete}
+              disabled={selectedIds.length === 0 || bulkDeleting}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectedIds.length === 0 || bulkDeleting
+                  ? 'bg-gradient-to-r from-gray-700 to-gray-700 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-red-600 to-rose-600 text-white hover:from-red-500 hover:to-rose-500'
+              }`}
+            >
+              {bulkDeleting ? '批量删除中...' : `批量删除 (${selectedIds.length})`}
             </button>
           </div>
         </div>
@@ -193,6 +288,17 @@ export default function FlowTemplateLibrary() {
                       <span className="ml-2 px-2 py-0.5 bg-gradient-to-r from-purple-500/20 to-violet-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30 whitespace-nowrap">
                         预设
                       </span>
+                    )}
+                    {!template.is_preset && (
+                      <label className="ml-3 flex items-center gap-2 text-xs text-gray-500 select-none cursor-pointer whitespace-nowrap">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(template.id)}
+                          onChange={() => toggleSelected(template.id)}
+                          className="accent-blue-500"
+                        />
+                        选择
+                      </label>
                     )}
                   </div>
 

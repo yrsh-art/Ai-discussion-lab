@@ -16,6 +16,8 @@ from backend.schemas.flow_template import (
     FlowTemplateUpdate,
     FlowTemplateResponse,
     FlowTemplateListResponse,
+    FlowTemplateBulkDeleteRequest,
+    FlowTemplateBulkDeleteResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -69,6 +71,41 @@ async def list_flow_templates(
     return FlowTemplateListResponse(
         flow_templates=[FlowTemplateResponse.model_validate(t) for t in templates],
         total=len(templates),
+    )
+
+
+@router.post("/bulk-delete", response_model=FlowTemplateBulkDeleteResponse)
+async def bulk_delete_flow_templates(
+    data: FlowTemplateBulkDeleteRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """批量删除流程模板（预设模板会自动跳过）"""
+    result = await db.execute(
+        select(FlowTemplate).where(FlowTemplate.id.in_(data.ids))
+    )
+    templates = result.scalars().all()
+    template_by_id = {template.id: template for template in templates}
+
+    deleted_ids: list[str] = []
+    skipped_ids: list[str] = []
+
+    for template_id in data.ids:
+        template = template_by_id.get(template_id)
+        if not template or template.is_preset:
+            skipped_ids.append(template_id)
+            continue
+
+        await db.delete(template)
+        deleted_ids.append(template_id)
+
+    await db.flush()
+
+    return FlowTemplateBulkDeleteResponse(
+        status="success",
+        message=f"已删除 {len(deleted_ids)} 个流程模板",
+        deleted_count=len(deleted_ids),
+        deleted_ids=deleted_ids,
+        skipped_ids=skipped_ids,
     )
 
 

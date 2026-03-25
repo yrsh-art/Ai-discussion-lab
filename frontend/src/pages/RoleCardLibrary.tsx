@@ -16,6 +16,8 @@ export default function RoleCardLibrary() {
   const [selectedCard, setSelectedCard] = useState<RoleCard | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const fetchRoleCards = async () => {
     setLoading(true);
@@ -66,6 +68,7 @@ export default function RoleCardLibrary() {
 
     try {
       await api.deleteRoleCard(id);
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
       await fetchRoleCards();
       setDeleteConfirm(null);
     } catch (error) {
@@ -80,6 +83,58 @@ export default function RoleCardLibrary() {
     if (filterFunction !== 'all' && card.function_type !== filterFunction) return false;
     return true;
   });
+
+  const selectableFilteredIds = filteredCards
+    .filter((card) => !card.is_preset)
+    .map((card) => card.id);
+  const allSelectableChecked = selectableFilteredIds.length > 0
+    && selectableFilteredIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((prev) => (
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+    ));
+  };
+
+  const toggleSelectAllFiltered = () => {
+    if (allSelectableChecked) {
+      setSelectedIds((prev) => prev.filter((id) => !selectableFilteredIds.includes(id)));
+      return;
+    }
+
+    setSelectedIds((prev) => Array.from(new Set([...prev, ...selectableFilteredIds])));
+  };
+
+  const clearSelected = () => {
+    setSelectedIds([]);
+  };
+
+  const handleBulkDelete = async () => {
+    if (!selectedIds.length) return;
+
+    const confirmed = window.confirm(
+      `确定批量删除已选中的 ${selectedIds.length} 张角色卡吗？\n\n预设角色卡不会被删除，此操作不可恢复。`
+    );
+    if (!confirmed) return;
+
+    try {
+      setBulkDeleting(true);
+      const result = await api.bulkDeleteRoleCards(selectedIds);
+      setSelectedIds([]);
+      await fetchRoleCards();
+
+      if (result.skipped_ids?.length) {
+        alert(`已删除 ${result.deleted_count} 张角色卡，跳过 ${result.skipped_ids.length} 项。`);
+      }
+    } catch (error) {
+      console.error('Failed to bulk delete role cards:', error);
+      alert('批量删除角色卡失败');
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen">
@@ -162,6 +217,47 @@ export default function RoleCardLibrary() {
           </div>
         </div>
 
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 animate-fade-in-up stagger-2">
+          <div className="text-sm text-gray-500">
+            已选中 {selectedIds.length} 张自定义角色卡
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={toggleSelectAllFiltered}
+              disabled={selectableFilteredIds.length === 0}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectableFilteredIds.length === 0
+                  ? 'glass-card text-gray-600 cursor-not-allowed'
+                  : 'glass-card text-gray-300 hover:text-blue-400 hover:border-blue-500/30'
+              }`}
+            >
+              {allSelectableChecked ? '取消全选当前筛选' : '全选当前筛选'}
+            </button>
+            <button
+              onClick={clearSelected}
+              disabled={selectedIds.length === 0}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectedIds.length === 0
+                  ? 'glass-card text-gray-600 cursor-not-allowed'
+                  : 'glass-card text-gray-300 hover:text-gray-100'
+              }`}
+            >
+              清空选择
+            </button>
+            <button
+              onClick={handleBulkDelete}
+              disabled={selectedIds.length === 0 || bulkDeleting}
+              className={`px-3 py-1.5 text-sm rounded-lg transition-all duration-200 ${
+                selectedIds.length === 0 || bulkDeleting
+                  ? 'bg-gradient-to-r from-gray-700 to-gray-700 text-gray-500 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-red-600 to-rose-600 text-white hover:from-red-500 hover:to-rose-500'
+              }`}
+            >
+              {bulkDeleting ? '批量删除中...' : `批量删除 (${selectedIds.length})`}
+            </button>
+          </div>
+        </div>
+
         {/* Role Cards Grid */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -234,6 +330,17 @@ export default function RoleCardLibrary() {
                         )}
                       </div>
                     </div>
+                    {!card.is_preset && (
+                      <label className="ml-3 flex items-center gap-2 text-xs text-gray-500 select-none cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(card.id)}
+                          onChange={() => toggleSelected(card.id)}
+                          className="accent-blue-500"
+                        />
+                        选择
+                      </label>
+                    )}
                   </div>
 
                   {/* Card Content */}

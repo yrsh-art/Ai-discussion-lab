@@ -7,7 +7,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select
 
 from backend.database import get_db
 from backend.models.role_card import RoleCard
@@ -16,6 +16,8 @@ from backend.schemas.role_card import (
     RoleCardUpdate,
     RoleCardResponse,
     RoleCardListResponse,
+    RoleCardBulkDeleteRequest,
+    RoleCardBulkDeleteResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -73,6 +75,39 @@ async def list_role_cards(
     return RoleCardListResponse(
         role_cards=[RoleCardResponse.model_validate(c) for c in cards],
         total=len(cards),
+    )
+
+
+@router.post("/bulk-delete", response_model=RoleCardBulkDeleteResponse)
+async def bulk_delete_role_cards(
+    data: RoleCardBulkDeleteRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """批量删除角色卡（预设卡会自动跳过）"""
+    result = await db.execute(select(RoleCard).where(RoleCard.id.in_(data.ids)))
+    cards = result.scalars().all()
+    card_by_id = {card.id: card for card in cards}
+
+    deleted_ids: list[str] = []
+    skipped_ids: list[str] = []
+
+    for card_id in data.ids:
+        card = card_by_id.get(card_id)
+        if not card or card.is_preset:
+            skipped_ids.append(card_id)
+            continue
+
+        await db.delete(card)
+        deleted_ids.append(card_id)
+
+    await db.flush()
+
+    return RoleCardBulkDeleteResponse(
+        status="success",
+        message=f"已删除 {len(deleted_ids)} 张角色卡",
+        deleted_count=len(deleted_ids),
+        deleted_ids=deleted_ids,
+        skipped_ids=skipped_ids,
     )
 
 

@@ -156,6 +156,17 @@ export interface ProviderUpdatePayload {
   model?: string;
 }
 
+export interface ActionResponse {
+  status: string;
+  message?: string;
+}
+
+export interface BulkDeleteResponse extends ActionResponse {
+  deleted_count: number;
+  deleted_ids: string[];
+  skipped_ids: string[];
+}
+
 // 预设
 export interface AgentPreset {
   name: string;

@@ -68,6 +68,22 @@ class MeetingListResponse(BaseModel):
     total: int
 
 
+class MeetingBulkDeleteRequest(BaseModel):
+    """批量删除会议请求"""
+
+    ids: list[str] = Field(..., description="待删除会议 ID 列表", min_length=1)
+
+
+class MeetingBulkDeleteResponse(BaseModel):
+    """批量删除会议响应"""
+
+    status: str
+    message: str
+    deleted_count: int
+    deleted_ids: list[str]
+    skipped_ids: list[str] = Field(default_factory=list)
+
+
 class MeetingUpdate(BaseModel):
     """更新会议请求模型"""
 

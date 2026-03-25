@@ -80,3 +80,19 @@ class FlowTemplateListResponse(BaseModel):
 
     flow_templates: list[FlowTemplateResponse]
     total: int
+
+
+class FlowTemplateBulkDeleteRequest(BaseModel):
+    """批量删除流程模板请求"""
+
+    ids: list[str] = Field(..., description="待删除流程模板 ID 列表", min_length=1)
+
+
+class FlowTemplateBulkDeleteResponse(BaseModel):
+    """批量删除流程模板响应"""
+
+    status: str
+    message: str
+    deleted_count: int
+    deleted_ids: list[str]
+    skipped_ids: list[str] = Field(default_factory=list)

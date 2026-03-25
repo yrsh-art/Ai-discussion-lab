@@ -78,3 +78,19 @@ class RoleCardListResponse(BaseModel):
 
     role_cards: list[RoleCardResponse]
     total: int
+
+
+class RoleCardBulkDeleteRequest(BaseModel):
+    """批量删除角色卡请求"""
+
+    ids: list[str] = Field(..., description="待删除角色卡 ID 列表", min_length=1)
+
+
+class RoleCardBulkDeleteResponse(BaseModel):
+    """批量删除角色卡响应"""
+
+    status: str
+    message: str
+    deleted_count: int
+    deleted_ids: list[str]
+    skipped_ids: list[str] = Field(default_factory=list)

@@ -21,6 +21,8 @@ export const api = {
   getMeetingMessages: (id: string) => request<any>(`/meetings/${id}/messages`),
   startMeeting: (id: string) => request<any>(`/meetings/${id}/start`, { method: 'POST' }),
   controlMeeting: (id: string, action: string) => request<any>(`/meetings/${id}/control?action=${action}`, { method: 'POST' }),
+  deleteMeeting: (id: string) => request<any>(`/meetings/${id}`, { method: 'DELETE' }),
+  bulkDeleteMeetings: (ids: string[]) => request<any>('/meetings/bulk-delete', { method: 'POST', body: JSON.stringify({ ids }) }),
 
   // 智能体
   getAvailableRoles: () => request<any>('/agents/roles'),
@@ -48,6 +50,7 @@ export const api = {
   createRoleCard: (data: any) => request<any>('/role-cards/', { method: 'POST', body: JSON.stringify(data) }),
   updateRoleCard: (id: string, data: any) => request<any>(`/role-cards/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteRoleCard: (id: string) => request<any>(`/role-cards/${id}`, { method: 'DELETE' }),
+  bulkDeleteRoleCards: (ids: string[]) => request<any>('/role-cards/bulk-delete', { method: 'POST', body: JSON.stringify({ ids }) }),
   duplicateRoleCard: (id: string) => request<any>(`/role-cards/${id}/duplicate`, { method: 'POST' }),
 
   // 流程模板
@@ -56,5 +59,6 @@ export const api = {
   createFlowTemplate: (data: any) => request<any>('/flow-templates/', { method: 'POST', body: JSON.stringify(data) }),
   updateFlowTemplate: (id: string, data: any) => request<any>(`/flow-templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteFlowTemplate: (id: string) => request<any>(`/flow-templates/${id}`, { method: 'DELETE' }),
+  bulkDeleteFlowTemplates: (ids: string[]) => request<any>('/flow-templates/bulk-delete', { method: 'POST', body: JSON.stringify({ ids }) }),
   duplicateFlowTemplate: (id: string) => request<any>(`/flow-templates/${id}/duplicate`, { method: 'POST' }),
 };

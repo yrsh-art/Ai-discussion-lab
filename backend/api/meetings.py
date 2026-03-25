@@ -20,6 +20,8 @@ from backend.schemas.meeting import (
     MeetingCreate,
     MeetingResponse,
     MeetingListResponse,
+    MeetingBulkDeleteRequest,
+    MeetingBulkDeleteResponse,
 )
 from backend.schemas.message import MessageListResponse, MessageResponse
 from backend.agents.base_agent import AgentConfig, AgentRole, AgentPersonality
@@ -138,6 +140,49 @@ async def list_meetings(
     )
 
 
+def _terminate_active_meeting_if_needed(meeting_id: str) -> None:
+    """若会议仍在运行，先终止内存中的 controller"""
+    controller = active_meetings.pop(meeting_id, None)
+    if controller:
+        controller.terminate()
+
+
+@router.post("/bulk-delete", response_model=MeetingBulkDeleteResponse)
+async def bulk_delete_meetings(
+    data: MeetingBulkDeleteRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """批量删除会议历史记录及其关联消息/知识源/报告"""
+    result = await db.execute(select(Meeting).where(Meeting.id.in_(data.ids)))
+    meetings = result.scalars().all()
+    meeting_by_id = {meeting.id: meeting for meeting in meetings}
+
+    deleted_ids: list[str] = []
+    skipped_ids: list[str] = []
+
+    for meeting_id in data.ids:
+        meeting = meeting_by_id.get(meeting_id)
+        if not meeting:
+            skipped_ids.append(meeting_id)
+            continue
+
+        _terminate_active_meeting_if_needed(meeting_id)
+        await db.delete(meeting)
+        deleted_ids.append(meeting_id)
+
+    await db.flush()
+
+    logger.info("批量删除会议成功: %s", deleted_ids)
+
+    return MeetingBulkDeleteResponse(
+        status="success",
+        message=f"已删除 {len(deleted_ids)} 条会议历史",
+        deleted_count=len(deleted_ids),
+        deleted_ids=deleted_ids,
+        skipped_ids=skipped_ids,
+    )
+
+
 @router.get("/{meeting_id}", response_model=MeetingResponse)
 async def get_meeting(
     meeting_id: str,
@@ -179,6 +224,28 @@ async def get_meeting_messages(
         messages=[MessageResponse.model_validate(m) for m in messages],
         total=len(messages),
     )
+
+
+@router.delete("/{meeting_id}")
+async def delete_meeting(
+    meeting_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """删除会议历史记录及其关联消息/知识源/报告"""
+    _terminate_active_meeting_if_needed(meeting_id)
+
+    result = await db.execute(select(Meeting).where(Meeting.id == meeting_id))
+    meeting = result.scalar_one_or_none()
+
+    if not meeting:
+        raise HTTPException(status_code=404, detail="会议不存在")
+
+    await db.delete(meeting)
+    await db.flush()
+
+    logger.info(f"删除会议成功: {meeting_id}")
+
+    return {"status": "success", "message": "会议历史记录已删除", "meeting_id": meeting_id}
 
 
 @router.post("/{meeting_id}/start")
