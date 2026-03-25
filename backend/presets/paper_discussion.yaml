@@ -1,0 +1,52 @@
+# 论文研讨模式配置
+name: paper_discussion
+description: "论文研讨模式，适用于深入分析和讨论特定学术论文"
+mode: paper_discussion
+
+agents:
+  - name: "主持人"
+    role: moderator
+    provider: openai
+    personality:
+      temperature: 0.3
+
+  - name: "论文专家"
+    role: domain_expert
+    provider: openai
+    personality:
+      temperature: 0.4
+      confidence_level: 0.9
+      argumentation_style: analytical
+
+  - name: "方法论审稿人"
+    role: reviewer
+    provider: openai
+    personality:
+      temperature: 0.7
+      argumentation_style: critical
+      openness_to_change: 0.2
+
+  - name: "延伸思考者"
+    role: ideator
+    provider: openai
+    personality:
+      temperature: 0.85
+      creativity_bias: 0.8
+
+phases:
+  problem_introduction:
+    min_rounds: 1
+    max_rounds: 3
+    judge_interval: 2
+  idea_generation:
+    min_rounds: 2
+    max_rounds: 5
+    judge_interval: 3
+  critical_discussion:
+    min_rounds: 2
+    max_rounds: 5
+    judge_interval: 2
+  conclusion:
+    min_rounds: 1
+    max_rounds: 2
+    judge_interval: 2

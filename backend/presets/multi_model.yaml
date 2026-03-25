@@ -1,0 +1,33 @@
+# 多模型混合配置
+name: multi_model
+description: "使用不同LLM提供商的智能体团队，展示跨模型协作能力"
+mode: brainstorm
+
+agents:
+  - name: "主持人 (GPT-4o)"
+    role: moderator
+    provider: openai
+    model_id: "gpt-4o"
+    personality:
+      temperature: 0.3
+
+  - name: "专家 (Claude)"
+    role: domain_expert
+    provider: anthropic
+    model_id: "claude-sonnet-4-20250514"
+    personality:
+      temperature: 0.5
+
+  - name: "审稿人 (DeepSeek)"
+    role: reviewer
+    provider: deepseek
+    model_id: "deepseek-chat"
+    personality:
+      temperature: 0.8
+
+  - name: "创意者 (GPT-4o)"
+    role: ideator
+    provider: openai
+    model_id: "gpt-4o"
+    personality:
+      temperature: 0.95

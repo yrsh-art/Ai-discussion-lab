@@ -1,0 +1,69 @@
+# 纯脑暴模式 - 默认配置
+name: brainstorm_default
+description: "纯脑暴模式的默认智能体团队配置，适用于开放式创意讨论"
+mode: brainstorm
+
+agents:
+  - name: "主持人 Alice"
+    role: moderator
+    provider: openai
+    personality:
+      temperature: 0.3
+      confidence_level: 0.8
+      argumentation_style: balanced
+
+  - name: "领域专家 Bob"
+    role: domain_expert
+    provider: openai
+    personality:
+      temperature: 0.5
+      confidence_level: 0.8
+      argumentation_style: analytical
+
+  - name: "审稿人 Carol"
+    role: reviewer
+    provider: openai
+    personality:
+      temperature: 0.8
+      confidence_level: 0.7
+      argumentation_style: critical
+      openness_to_change: 0.3
+
+  - name: "创意者 Dave"
+    role: ideator
+    provider: openai
+    personality:
+      temperature: 0.95
+      confidence_level: 0.6
+      argumentation_style: creative
+      creativity_bias: 0.9
+
+  - name: "实验家 Eve"
+    role: experimentalist
+    provider: openai
+    personality:
+      temperature: 0.6
+      confidence_level: 0.7
+      argumentation_style: analytical
+
+phases:
+  problem_introduction:
+    min_rounds: 1
+    max_rounds: 2
+    judge_interval: 2
+  idea_generation:
+    min_rounds: 3
+    max_rounds: 6
+    judge_interval: 3
+  critical_discussion:
+    min_rounds: 2
+    max_rounds: 4
+    judge_interval: 2
+  experiment_design:
+    min_rounds: 1
+    max_rounds: 3
+    judge_interval: 3
+  conclusion:
+    min_rounds: 1
+    max_rounds: 2
+    judge_interval: 2

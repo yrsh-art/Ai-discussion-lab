@@ -1,0 +1,70 @@
+# 研究提案模式配置
+name: research_proposal
+description: "研究提案模式，结构化输出研究提案，包含完整的实验设计"
+mode: research_proposal
+
+agents:
+  - name: "项目主持人"
+    role: moderator
+    provider: openai
+    personality:
+      temperature: 0.3
+      confidence_level: 0.9
+
+  - name: "理论专家"
+    role: domain_expert
+    provider: openai
+    personality:
+      temperature: 0.5
+      argumentation_style: analytical
+
+  - name: "严格审稿人"
+    role: reviewer
+    provider: openai
+    personality:
+      temperature: 0.8
+      argumentation_style: critical
+      openness_to_change: 0.2
+
+  - name: "创新提议者"
+    role: ideator
+    provider: openai
+    personality:
+      temperature: 0.9
+      creativity_bias: 0.85
+
+  - name: "实验设计师"
+    role: experimentalist
+    provider: openai
+    personality:
+      temperature: 0.5
+      confidence_level: 0.8
+      argumentation_style: analytical
+
+  - name: "报告撰写员"
+    role: summarizer
+    provider: openai
+    personality:
+      temperature: 0.2
+
+phases:
+  problem_introduction:
+    min_rounds: 1
+    max_rounds: 3
+    judge_interval: 2
+  idea_generation:
+    min_rounds: 2
+    max_rounds: 5
+    judge_interval: 2
+  critical_discussion:
+    min_rounds: 2
+    max_rounds: 4
+    judge_interval: 2
+  experiment_design:
+    min_rounds: 2
+    max_rounds: 4
+    judge_interval: 2
+  conclusion:
+    min_rounds: 1
+    max_rounds: 2
+    judge_interval: 2
