@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">流程模板编辑占位图</title>
+  <desc id="desc">用于 README 的流程模板编辑截图占位资源</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="36" fill="url(#bg)" />
+  <rect x="70" y="90" width="260" height="540" rx="26" fill="#052e2b" opacity="0.8" />
+  <rect x="360" y="90" width="770" height="540" rx="26" fill="#082f49" opacity="0.45" stroke="#34d399" stroke-opacity="0.35" />
+  <text x="745" y="255" fill="#ecfdf5" font-size="50" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Flow Template Editor</text>
+  <text x="745" y="335" fill="#6ee7b7" font-size="30" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">阶段配置 / 活跃角色 / 引导词 / 轮次设置</text>
+  <text x="745" y="425" fill="#d1fae5" font-size="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">将真实截图替换为 docs/screenshots/template-editor-overview.svg 即可</text>
+</svg>

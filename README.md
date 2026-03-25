@@ -1,6 +1,45 @@
 # AI 研究讨论室
 
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](./pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](./backend)
+[![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](./frontend)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](./frontend)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Status](https://img.shields.io/badge/status-MVP-blueviolet)](./CHANGELOG.md)
+
 面向科研讨论、学术辩论与头脑风暴的多智能体协作平台。项目以「角色卡 × 流程模板」为核心抽象，支持快速创建不同风格的 AI 协作会议，并提供实时会议室、主持人调度、阶段推进、研究报告生成等完整链路。
+
+> 用流程模板定义“讨论怎么走”，用角色卡定义“谁来讨论”，再让多个 LLM 在同一会议室里围绕研究主题进行结构化协作。
+
+## 快速导航
+
+- [快速开始](#快速开始)
+- [功能特性](#功能特性)
+- [界面预览](#界面预览)
+- [API 参考](#api-参考)
+- [CHANGELOG](./CHANGELOG.md)
+- [LICENSE](./LICENSE)
+
+## 项目亮点
+
+- **角色卡驱动**：将 AI 参与者抽象为可复用的角色卡，支持人格、专长、模型与温度等完整配置
+- **流程模板驱动**：将讨论阶段、轮次、活跃角色、多样性策略与引导词抽象成模板
+- **实时会议室**：支持阶段时间线、消息流、用户插话、暂停/恢复/跳过阶段与主持人控制
+- **可观测调度**：前端直接显示当前阶段、下一位发言者、真正正在思考的角色
+- **多模型协作**：同一场讨论中可混用 OpenAI、Anthropic、DeepSeek、Ollama
+- **结构化沉淀**：讨论完成后可按需生成 Markdown 研究报告并导出
+
+## 界面预览
+
+> 当前仓库先放置了可替换的 SVG 占位图，你后续可以把自己的真实截图覆盖到 `docs/screenshots/` 目录。
+
+| 首页 / 讨论入口 | 会议室 / 阶段与发言状态 |
+|---|---|
+| ![首页占位图](docs/screenshots/home-overview.svg) | ![会议室占位图](docs/screenshots/meeting-room-overview.svg) |
+
+| 流程模板编辑 | 角色卡与协作流程 |
+|---|---|
+| ![流程模板占位图](docs/screenshots/template-editor-overview.svg) | ![平台总览占位图](docs/screenshots/platform-overview.svg) |
 
 ## 项目状态
 
@@ -158,8 +197,8 @@ ai-research-room/
 ### 1. 获取项目
 
 ```bash
-git clone https://github.com/<your-username>/ai-research-room.git
-cd ai-research-room
+git clone https://github.com/yrsh-art/Ai-discussion-lab.git
+cd Ai-discussion-lab
 ```
 
 ### 2. 配置环境变量
@@ -530,79 +569,8 @@ A: `.env`、`research_room.db`、`node_modules`、`dist`、`*.egg-info`、`__pyc
 
 ## 更新日志
 
-### 2026-03-23 稳定性修复与界面增强
-
-#### 前端
-
-- **主题系统**：新增 `ThemeToggle` 和主题持久化工具，支持明亮 / 夜间模式切换
-- **会议室状态提示**：新增当前阶段、下一位发言者、正在思考角色的可视化提示，修复阶段初始化与完成态显示问题
-- **表单可读性修复**：修复模板创建页、会议创建页部分下拉框和选中态在浅色背景下难以辨认的问题
-
-#### 后端
-
-- **主持人调度增强**：支持 `[ADVANCE]` 推进阶段、`[END]` 结束会议，并在合法时先推进再安排下一位发言
-- **实时发言提示**：新增 `next_speaker_selected` WebSocket 事件，让前端知道“谁将发言”与“谁正在思考”
-- **稳定性修复**：增加主持人重复输出重试、完成态同步、非主持人冒充约束和角色顺序稳定性修复
-
-### 2026-03-13 架构升级：通用多智能体模拟平台
-
-从「AI 科研讨论室」升级为「通用多智能体模拟平台」，核心理念：角色卡 x 流程模板 = 无限场景。
-
-#### 后端新增
-
-- **角色卡系统**：`models/role_card.py`、`schemas/role_card.py`、`api/role_cards.py`，完整 CRUD + 复制功能
-- **流程模板系统**：`models/flow_template.py`、`schemas/flow_template.py`、`api/flow_templates.py`，完整 CRUD + 复制功能
-- **通用智能体**：`agents/card_agent.py` (CardBasedAgent) + `agents/prompt_builder.py` (PromptBuilder)
-- **预设种子数据**：`seeds/role_cards.py`（7 张预设卡）+ `seeds/flow_templates.py`（4 个预设模板），启动时自动写入
-- **主持人指定发言**：`turn_manager.py` 新增 `moderator_directed` 策略；`controller.py` 新增 `[NEXT: name]` 解析和交替发言模式
-- **模板驱动状态机**：`state_machine.py` 支持从模板 JSON 构建阶段，不再限于固定枚举
-- **会议创建双路径**：`meetings.py` 支持 template+cards 新路径和 agent_configs 旧路径
-
-#### 前端新增
-
-- **角色卡管理页**：`RoleCardLibrary.tsx` + `RoleCardEditor.tsx`，网格展示、筛选、创建/编辑/复制/删除
-- **流程模板管理页**：`FlowTemplateLibrary.tsx` + `FlowTemplateEditor.tsx`，模板编辑含阶段拖拽排序
-- **三步会议创建向导**：`MeetingSetup.tsx` 重写为 选模板→选角色卡→设话题 三步流程，带功能覆盖检查
-- **导航栏扩展**：新增「角色卡库」和「流程模板」导航入口
-- **类型系统扩展**：`types/index.ts` 新增 RoleCard、FlowTemplate、PhaseDefinition 等类型和 FUNCTION_TYPE_INFO 常量
-
-### 2026-03-12 Bug 修复与体验优化
-
-基于用户测试会议 (ba47b7307ed6) 发现的 7 个问题，进行系统性修复。共修改 8 个文件。
-
-#### 后端修复
-
-**跳过阶段按钮无效 (controller.py)**
-- 根因：`skip_phase()` 调用 `can_advance()` 要求达到 `min_rounds`，但轮次计数逻辑 `sequence_counter % active_count` 使用全局序号，几乎永远不满足条件
-- 修复：`skip_phase()` 改为设置 `_skip_requested` 标志，主循环每次迭代检查并无条件执行跳过；轮次计数改用独立的 `_phase_speak_count` 计数器
-
-**暂停后重进页面阶段指示消失 (controller.py)**
-- 根因：阶段变更从未同步到数据库，DB 中 `current_phase` 始终停留在启动时写入的 `problem_introduction`
-- 修复：`_advance_phase()` 改为 `async`，每次阶段转换后将新阶段写入数据库
-
-**幻觉：智能体提到不存在的参与者 (base_agent.py)**
-- 根因：系统提示词不包含参与者名单，LLM 自行虚构其他角色
-- 修复：新增 `set_participants()` 方法，在系统提示词末尾追加完整参与者列表并明确要求"不要虚构不存在的人"
-
-**用户评论被忽略 (controller.py + base_agent.py)**
-- 根因：(a) 序列号与智能体消息冲突（race condition）；(b) 系统提示词未告知 agent 关注用户发言
-- 修复：添加 `asyncio.Lock` 保护 `sequence_counter`；系统提示词追加指令要求认真回应用户意见
-
-**WebSocket 回调时机问题 (ws.py)**
-- 根因：回调仅在 WS 连接时设置一次，若此时 controller 还未创建则不会设置
-- 修复：引入 `callbacks_set` 标志和 `_try_setup_callbacks()` 函数，每次收到消息时重试获取 controller 并设置回调
-
-#### 前端修复
-
-**文字逐字挤出、不完整 (meetingStore.ts + ChatTimeline.tsx)**
-- 修复：改为微信群聊风格——流式 chunk 仅在后台 `_streamingBuffer` 中积累，只在 `agent_message`（完整消息）到达时才显示
-
-**Markdown 符号直接显示 (MessageBubble.tsx)**
-- 修复：新增 `renderMarkdown()` 函数，将 `**bold**` 转换为 `<strong>`、`*italic*` 转换为 `<em>`
-
-**阶段恢复 (MeetingRoom.tsx)**
-- 重进页面时从 `meeting.current_phase` 恢复阶段状态
+完整变更历史请查看 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可证
 
-MIT License
+本项目采用 [MIT License](./LICENSE)。

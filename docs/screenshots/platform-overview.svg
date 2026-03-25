@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">平台总览占位图</title>
+  <desc id="desc">用于 README 的平台总览占位资源</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" rx="36" fill="url(#bg)" />
+  <circle cx="260" cy="220" r="88" fill="#fb923c" fill-opacity="0.28" />
+  <circle cx="920" cy="510" r="118" fill="#fdba74" fill-opacity="0.2" />
+  <text x="600" y="245" fill="#fff7ed" font-size="54" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">Platform Overview</text>
+  <text x="600" y="330" fill="#fdba74" font-size="30" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">角色卡 × 流程模板 × 多模型协作 × 研究报告</text>
+  <text x="600" y="430" fill="#ffedd5" font-size="24" text-anchor="middle" font-family="Arial, Helvetica, sans-serif">可替换为平台总览、角色卡库或报告页截图</text>
+</svg>
