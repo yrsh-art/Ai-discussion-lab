@@ -35,11 +35,11 @@
 
 | 首页 / 讨论入口 | 会议室 / 阶段与发言状态 |
 |---|---|
-| ![首页占位图](docs/screenshots/home-overview.svg) | ![会议室占位图](docs/screenshots/meeting-room-overview.svg) |
+| ![首页占位图](docs/screenshots/home-overview.png) | ![会议室占位图](docs/screenshots/meeting-room-overview.png) |
 
 | 流程模板编辑 | 角色卡与协作流程 |
 |---|---|
-| ![流程模板占位图](docs/screenshots/template-editor-overview.svg) | ![平台总览占位图](docs/screenshots/platform-overview.svg) |
+| ![流程模板占位图](docs/screenshots/template-editor-overview.png) | ![平台总览占位图](docs/screenshots/platform-overview.png) |
 
 ## 项目状态
 
