@@ -551,20 +551,6 @@ A: 取决于阶段配置的轮次数和智能体数量。一场完整讨论（�
 **Q: 如何使用 Ollama 本地模型？**
 A: 先安装并启动 Ollama（`ollama serve`），拉取模型（`ollama pull llama3`），然后在 `.env` 中配置 `OLLAMA_BASE_URL`。在角色卡中将 `provider` 设为 `ollama` 即可。
 
-**Q: 支持 PostgreSQL 吗？**
-A: 支持。将 `DATABASE_URL` 改为 `postgresql+asyncpg://user:password@host/dbname` 即可，无需修改代码。
-
-**Q: 旧的 agent_configs 创建方式还能用吗？**
-A: 可以。API 支持双路径：如果请求中包含 `template_id` + `role_card_ids` 走新路径；否则走旧的 `agent_configs` 路径。两者完全兼容。
-
-**Q: 研究报告会在会议结束后自动生成吗？**
-A: 不会自动生成。当前实现是在会议结束后由前端报告页调用 `/api/reports/{meeting_id}/generate` 按需生成，也可以重复生成最新版本。
-
-**Q: 我改了后端 / WebSocket 逻辑，为什么前端还是旧行为？**
-A: 需要重启后端服务。前端热更新只覆盖浏览器端代码，像会议控制器、WebSocket 回调、阶段同步、消息去重这类逻辑都在服务端生效。
-
-**Q: 上传到 GitHub 前，哪些文件不应该提交？**
-A: `.env`、`research_room.db`、`node_modules`、`dist`、`*.egg-info`、`__pycache__`、`.ipynb_checkpoints` 等都不建议提交。根目录 `.gitignore` 已经把这些常见本地产物排除了。
 
 ## 更新日志
 
